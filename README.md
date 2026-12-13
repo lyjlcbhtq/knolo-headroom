@@ -4,7 +4,7 @@
 
 Headroom is a local storage preflight for agents. A Knolo knowledge image carries the rules and a fingerprint of the executable examples. A small exact solver finds a complete order for all volumes, or shows why to stop. Nothing scans your machine, executes the plan or deletes your files.
 
-[Open the single-file demo](index.html) after downloading the repository. It works offline with no install. Switch from **Worst order** to **Best order**, then enable **Index after publish**. The slider explores different budgets.
+[Try the interactive demo](https://lyjlcbhtq.github.io/knolo-headroom/) or open [index.html](index.html) offline. Switch from **Worst order** to **Best order**, then enable **Index after publish**. The slider explores different budgets. No install or account required.
 
 ![An early index leaves 16 GiB on the staging drive at expansion, four over budget](viewer/peak.jpg)
 
