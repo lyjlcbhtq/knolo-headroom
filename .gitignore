@@ -1,0 +1,9 @@
+node_modules/
+.scratch/
+.private/
+ENTRY.md
+registration/
+*.log
+.env*
+*.local
+headroom-report/

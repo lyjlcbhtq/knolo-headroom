@@ -1,0 +1,27 @@
+{
+  "name": "knolo-headroom",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "description": "A reproducible Knolo pack and offline preflight for peak storage across serial schedules.",
+  "license": "Apache-2.0",
+  "engines": { "node": ">=22" },
+  "scripts": {
+    "test": "node --test --test-concurrency=1 tests/plan.test.mjs tests/oracle.test.mjs",
+    "viewer": "node tools/render.mjs",
+    "validate": "npm test && npm run verify && npm run replay && npm run advice-test && node tools/render.mjs --check",
+    "advice-test": "node --test --test-concurrency=1 tests/advice.test.mjs",
+    "replay": "node tools/replay.mjs",
+    "verify": "node tools/verify.mjs",
+    "check": "node tools/check.mjs"
+  },
+  "devDependencies": {
+    "@knolo/cli": "6.2.11",
+    "@knolo/core": "6.2.4",
+    "@knolo/mcp": "0.2.4",
+    "@knolo/tools": "0.2.2"
+  },
+  "overrides": {
+    "@knolo/core": "6.2.4"
+  }
+}

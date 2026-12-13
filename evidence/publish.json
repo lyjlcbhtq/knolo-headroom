@@ -1,0 +1,13 @@
+{
+  "ok": true,
+  "verified": true,
+  "stateRoot": "sha256-a20f678e3e705bcba6e8ffc019fb0b4a0e9985dca98698f294b651a2df4959d8",
+  "sha256": "ac037767a524c6d689fdd1ac1f8fb16fec77d0221a96606b8212b1d93e41760e",
+  "bytes": 25247,
+  "chunks": 9,
+  "scopes": [],
+  "license": "Apache-2.0",
+  "overrides": [],
+  "confirmations": [],
+  "findings": []
+}

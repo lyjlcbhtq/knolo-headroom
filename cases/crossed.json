@@ -1,0 +1,55 @@
+{
+  "version": 1,
+  "volumes": [
+    {
+      "id": "Left",
+      "free": "8589934592",
+      "reserve": "2147483648"
+    },
+    {
+      "id": "Right",
+      "free": "8589934592",
+      "reserve": "2147483648"
+    }
+  ],
+  "steps": [
+    {
+      "id": "ToRight",
+      "after": [],
+      "write": [
+        {
+          "id": "tmpL",
+          "volume": "Left",
+          "bytes": "6442450944"
+        },
+        {
+          "id": "fileR",
+          "volume": "Right",
+          "bytes": "6442450944"
+        }
+      ],
+      "release": [
+        "tmpL"
+      ]
+    },
+    {
+      "id": "ToLeft",
+      "after": [],
+      "write": [
+        {
+          "id": "tmpR",
+          "volume": "Right",
+          "bytes": "6442450944"
+        },
+        {
+          "id": "fileL",
+          "volume": "Left",
+          "bytes": "6442450944"
+        }
+      ],
+      "release": [
+        "tmpR"
+      ]
+    }
+  ]
+}

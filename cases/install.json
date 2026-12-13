@@ -1,0 +1,86 @@
+{
+  "version": 1,
+  "volumes": [
+    {
+      "id": "Stage",
+      "free": "15032385536",
+      "reserve": "2147483648"
+    },
+    {
+      "id": "Library",
+      "free": "11811160064",
+      "reserve": "2147483648"
+    }
+  ],
+  "steps": [
+    {
+      "id": "Fetch",
+      "after": [],
+      "write": [
+        {
+          "id": "archive",
+          "volume": "Stage",
+          "bytes": "4294967296"
+        }
+      ],
+      "release": []
+    },
+    {
+      "id": "Expand",
+      "after": [
+        "Fetch"
+      ],
+      "write": [
+        {
+          "id": "expanded",
+          "volume": "Stage",
+          "bytes": "7516192768"
+        }
+      ],
+      "release": [
+        "archive"
+      ]
+    },
+    {
+      "id": "Publish",
+      "after": [
+        "Expand"
+      ],
+      "write": [
+        {
+          "id": "model",
+          "volume": "Library",
+          "bytes": "7516192768"
+        }
+      ],
+      "release": [
+        "expanded"
+      ]
+    },
+    {
+      "id": "Index",
+      "after": [
+        "Fetch"
+      ],
+      "write": [
+        {
+          "id": "catalog",
+          "volume": "Stage",
+          "bytes": "5368709120"
+        }
+      ],
+      "release": []
+    },
+    {
+      "id": "Tidy",
+      "after": [
+        "Publish",
+        "Index"
+      ],
+      "write": [],
+      "release": [
+        "catalog"
+      ]
+    }
+  ]
+}

@@ -1,0 +1,6 @@
+{
+  "version": 1,
+  "sources": [{ "name": "headroom", "path": "./knowledge" }],
+  "output": { "path": "./stage.knolo" },
+  "query": { "topK": 4 }
+}

@@ -1,0 +1,5 @@
+* text=auto eol=lf
+*.v5 binary
+*.kimg binary
+*.png binary
+*.jpg binary

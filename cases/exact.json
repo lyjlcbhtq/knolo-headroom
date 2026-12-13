@@ -1,0 +1,40 @@
+{
+  "version": 1,
+  "volumes": [
+    {
+      "id": "Stage",
+      "free": "13958643712",
+      "reserve": "2147483648"
+    }
+  ],
+  "steps": [
+    {
+      "id": "Keep",
+      "after": [],
+      "write": [
+        {
+          "id": "part1",
+          "volume": "Stage",
+          "bytes": "4294967296"
+        }
+      ],
+      "release": []
+    },
+    {
+      "id": "Swap",
+      "after": [
+        "Keep"
+      ],
+      "write": [
+        {
+          "id": "part2",
+          "volume": "Stage",
+          "bytes": "7516192768"
+        }
+      ],
+      "release": [
+        "part1"
+      ]
+    }
+  ]
+}

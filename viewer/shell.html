@@ -1,0 +1,89 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="light">
+<meta name="description" content="See where a disk fills up, then replay a safer installation order. Runs entirely offline.">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; img-src data:; base-uri 'none'; form-action 'none'">
+<title>Headroom — A storage preflight for agents</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 48 48'%3E%3Cpath d='M24 1 46 13 24 25 2 13Z' fill='%23fc652d'/%3E%3Cpath d='M2 19 24 31 46 19V27L24 39 2 27z' fill='%2312322e'/%3E%3C/svg%3E">
+<style>/* stylesheet */</style>
+</head>
+<body>
+<a class="skip" href="#sim">Skip to simulation</a>
+<header><div class="frame mast">
+  <div class="wordmark"><svg width="39" height="42" viewBox="0 0 48 48" fill="currentColor" aria-hidden="true">
+    <path fill="#e95f28" d="M24 1 46 12 24 23 2 12Z"/><path d="M2 17 24 28 46 17V24L24 35 2 24zM2 29 24 40 46 29V36L24 47 2 36Z"/>
+  </svg>Headroom</div>
+  <div class="micro mast-note">Storage preflight &nbsp; / &nbsp; 01</div>
+  <div class="actions"><span class="offline"><i></i> Offline</span><button class="bare" id="proofOpen">Knolo receipt <span aria-hidden="true">↗</span></button></div>
+</div></header>
+<main class="frame" id="sim">
+  <div class="intro">
+    <div><h1>Will it fit<span>?</span></h1><p>Check the peak before the cleanup. Compare every legal order, one volume at a time.</p></div>
+    <button id="customOpen" class="solid"><span aria-hidden="true">{ }</span> Try a JSON plan</button>
+  </div>
+  <div class="desk">
+    <aside class="rail">
+      <div class="cases">
+        <h2 class="micro">Choose a case</h2>
+        <div class="switches" id="cases">
+          <button type="button" data-case="install"><b>01</b>Model install</button>
+          <button type="button" data-case="crossed"><b>02</b>Crossed copies</button>
+          <button type="button" data-case="exact"><b>03</b>One byte over</button>
+          <button type="button" data-case="missing"><b>04</b>Unknown size</button>
+        </div>
+      </div>
+      <section class="settings">
+        <div class="split"><h2 class="micro">Adjust the plan</h2><button id="reset" class="link">Reset</button></div>
+        <div id="controls"></div>
+        <div id="sourceInfo" class="annotation"></div>
+      </section>
+    </aside>
+    <section class="paper" aria-label="Storage outcomes">
+      <div class="result">
+        <div><div class="micro" id="counter"></div><h2 id="conclusion" aria-live="polite"></h2></div>
+        <div class="seg" id="seg" role="group" aria-label="Choose a schedule">
+          <button id="worst">Worst order</button><button id="best">Best order</button>
+        </div>
+      </div>
+      <p id="story"></p>
+      <div id="plotArea">
+        <div class="meta"><div id="volumes" role="group" aria-label="Volume"></div>
+          <div class="key"><span class="swatch"></span> In use <span class="swatch over"></span> Over budget</div></div>
+        <div id="graph" class="graph"></div>
+        <div id="focus" class="focus" aria-live="polite"></div>
+      </div>
+      <div id="withhold" hidden></div>
+    </section>
+  </div>
+  <section class="readout">
+    <div><div class="micro">Decision / serial execution</div><h2 id="advice"></h2></div>
+    <div><div id="path"></div><p id="context"></p></div>
+  </section>
+  <details class="ledger" id="ledger"><summary>Inspect exact bytes and release events</summary>
+    <div class="table-wrap" id="ledgerTable"></div></details>
+  <footer><span>Read-only simulation. No drive scans or uploads.</span><span>Original cases · Apache-2.0 · Codex assisted</span></footer>
+</main>
+<dialog id="sourceDialog" aria-labelledby="proofTitle">
+  <form method="dialog"><button class="close" aria-label="Close receipt">×</button></form>
+  <div class="micro">Evidence / 01</div><h2 id="proofTitle">What was verified?</h2>
+  <p>Knolo replayed the retrieval of the decision rules. Its receipt binds a query to the pinned image. The planner separately checks the arithmetic, input files and schedules.</p>
+  <p><strong>The snapshot covers four synthetic examples.</strong> Changes you make here are local simulations. No receipt certifies the state of your drive.</p>
+  <dl id="hashes"></dl>
+  <p>Check the original files from the repository with Node.js 22 or newer.</p>
+  <pre>npm ci --ignore-scripts
+npm run verify
+npm run replay</pre>
+</dialog>
+<dialog id="customDialog" aria-labelledby="customTitle">
+  <form method="dialog"><button class="close" aria-label="Close JSON editor">×</button></form>
+  <div class="micro">Local input</div><h2 id="customTitle">Try a plan</h2>
+  <p>Use anonymous volume IDs and decimal byte strings. Set uncertain byte counts to <code>null</code>. Up to 16 serial steps. Edits stay in this tab.</p>
+  <label for="input" class="micro">Plan JSON</label><textarea spellcheck="false" id="input" rows="13" maxlength="65536"></textarea>
+  <div class="error" id="error" role="alert"></div>
+  <div class="split"><button id="sample" class="link">Load example</button><button id="apply" class="solid">Check plan</button></div>
+</dialog>
+<noscript>This offline visualization requires JavaScript. Use the included command-line verifier to inspect the examples.</noscript>
+<script>/* application */</script></body></html>

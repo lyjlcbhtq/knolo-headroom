@@ -1,0 +1,647 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="light">
+<meta name="description" content="See where a disk fills up, then replay a safer installation order. Runs entirely offline.">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; img-src data:; base-uri 'none'; form-action 'none'">
+<title>Headroom — A storage preflight for agents</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 48 48'%3E%3Cpath d='M24 1 46 13 24 25 2 13Z' fill='%23fc652d'/%3E%3Cpath d='M2 19 24 31 46 19V27L24 39 2 27z' fill='%2312322e'/%3E%3C/svg%3E">
+<style>*{box-sizing:border-box}
+html{scrollbar-gutter:stable}
+:root{--bg:#f4f3ee;--paper:#fffefa;--ink:#122f2d;--muted:#506762;--line:#d2d9d1;--orange:#d54a1a;--leaf:#116954;--mono:ui-monospace,'Cascadia Mono',Consolas,monospace;font:16px/1.42 'Aptos','Segoe UI',system-ui,sans-serif;color:var(--ink);background:var(--bg)}
+body,h1,h2,p{margin:0}button,input,textarea{font:inherit;color:inherit}button{cursor:pointer;border:0;background:transparent;padding:0;line-height:1.28}button:focus-visible,summary:focus-visible,textarea:focus-visible,input:focus-visible{outline:3px solid #007697;outline-offset:3px}button:disabled{cursor:default;opacity:.55}
+.skip{position:absolute;top:-100px;background:white;color:var(--ink);padding:8px}.skip:focus{top:0;z-index:3}
+.frame{max-width:1240px;width:91%;margin:0 auto}
+header{border-bottom:1px solid #c9d0c9}
+.mast,.intro,.meta,.result,.split,.actions,.seg,.key,.offline,footer,.wordmark{display:flex;align-items:center}
+.intro,.meta,.result,.split,footer{justify-content:space-between}
+.mast{height:76px;gap:23px}.wordmark{font-size:25px;font-weight:790;letter-spacing:-1.2px;gap:10px}.wordmark svg{width:33px}
+.micro{color:var(--muted);font:700 11.5px/1.5 var(--mono);text-transform:uppercase;letter-spacing:1.25px}
+.mast-note{border-left:1px solid var(--line);padding-left:24px}
+.actions{margin-left:auto;gap:30px}.offline,.bare{font-size:14px;font-weight:650;gap:8px}.offline i{width:8px;height:8px;background:#0a805b;border-radius:50%}
+.bare{border:1px solid #bfc9bf;border-radius:8px;padding:9px 13px}
+.bare span{padding-left:6px}.bare:hover,.switches button:hover:not([aria-pressed=true]),.seg button:hover:not([aria-pressed=true]){background:#e4e9e2}
+.intro{margin:34px 0 30px;align-items:end;gap:24px}
+h1{font-size:clamp(50px,5.8vw,77px);line-height:1.02;font-weight:750;letter-spacing:-.065em}h1 span{color:var(--orange)}
+.intro p{margin-top:10px;color:var(--muted);font-size:17px}
+.solid{padding:12px 20px;background:var(--ink);color:#fffefa;border-radius:9px;font-weight:640;font-size:15px;white-space:nowrap}
+.solid span{margin-right:6px;font:650 15px var(--mono);color:#ace1ce}.solid:hover{background:#25514a}
+.desk{display:grid;grid-template-columns:248px minmax(0,1fr);gap:28px}
+.rail{padding-top:10px;min-width:0}.rail .micro{font-size:11px}.switches{display:grid;gap:5px;margin-top:14px}
+.switches button{display:flex;align-items:center;gap:14px;text-align:left;font-weight:630;font-size:16px;padding:14px 13px;border-radius:8px}
+.switches b{font:600 13px var(--mono);color:#627875}
+.switches button[aria-pressed=true]{color:var(--ink);background:#dce9df}
+.switches button[aria-pressed=true]:after{content:'';margin-left:auto;width:8px;height:8px;border-radius:50%;background:var(--leaf)}
+.settings{padding-top:20px;border-top:1px solid #c8d2c8;margin-top:20px}
+.link{text-decoration:underline;text-underline-offset:3px;font-size:14px;color:var(--leaf);font-weight:600}
+#controls{margin-top:18px}
+#controls label{font-weight:630;font-size:15px}#controls output{font:700 17px var(--mono);letter-spacing:-.07em}input[type=range]{width:100%;accent-color:var(--leaf);margin:14px 0 5px;cursor:pointer}
+input[type=checkbox]{width:19px;height:19px;accent-color:var(--leaf);flex-shrink:0}
+.toggle{display:flex;gap:8px;margin-top:13px;align-items:center}
+.minmax{font:12px var(--mono);color:var(--muted)}.annotation,#controls p{font-size:14px;color:var(--muted);line-height:1.5}
+#controls p{margin:14px 0}.annotation{margin-top:19px}.annotation:before{content:'';display:block;width:30px;height:2px;background:#bcc9bd;margin:14px 0}
+.paper{background:var(--paper);min-width:0;border:1px solid var(--line);border-radius:17px;padding:28px 30px 23px;box-shadow:0 3px 4px #142e2405}
+.result{align-items:start;gap:14px}.result h2,dialog h2{font-size:clamp(27px,2.55vw,37px);font-weight:720;letter-spacing:-.043em;line-height:1.15}
+#counter{margin-bottom:6px;color:var(--leaf)}.bad #counter{color:#b3401a}
+.seg{border-radius:9px;padding:4px;background:#ecefe9;flex-shrink:0;gap:3px}
+.seg button{font-size:14px;font-weight:630;padding:9px 12px;border-radius:6px}.seg button[aria-pressed=true]{background:var(--ink);color:var(--paper)}
+#story{margin:10px 0 16px;color:#435d56;max-width:78ch}
+.meta{gap:8px;flex-wrap:wrap;border-top:1px solid var(--line);padding-top:13px}
+#volumes{display:flex;gap:18px;flex-wrap:wrap}#volumes button{font-size:15px;color:var(--muted);font-weight:640;padding-bottom:5px;border-bottom:2px solid transparent;overflow-wrap:anywhere}
+#volumes button[aria-pressed=true]{border-color:var(--leaf);color:var(--ink)}
+.key{gap:8px;font-size:13px;color:#47605b}.swatch{height:10px;width:12px;background:#3a8971;border-radius:2px}.swatch.over{background:repeating-linear-gradient(135deg,#d75221,#d75221 2px,#ffb27c 2px,#ffb27c 4px);margin-left:10px}
+.graph{overflow:auto;scrollbar-width:thin;padding:3px 0 5px;}
+.graph svg{display:block;width:100%;min-width:550px}
+.graph text{font-family:var(--mono);font-weight:570;fill:var(--muted)}
+.graph .label{font:650 14px 'Segoe UI',system-ui,sans-serif;fill:var(--ink)}
+.graph .bar{cursor:pointer}.graph .bar .hit{fill:transparent}
+.graph .bar:focus{outline:none}.graph .bar:focus .hit{stroke:#107898;stroke-width:2}.graph .bar:hover .hit{fill:#17362b09}
+.graph .bar [id^=sel]{transition:opacity .19s}.graph .bar .hit{transition:fill .19s}
+.focus strong,.result h2,#story{overflow-wrap:anywhere}
+.focus{padding:14px 16px;border-radius:9px;display:flex;align-items:center;gap:12px;background:#ebf4eb;min-height:70px;font-size:14px;color:#215a4b}
+.focus.warn{background:#fff0e4;color:#87391e}
+.focus strong{font-size:16px;display:block;margin-bottom:2px}
+.focus .reading{font:700 24px var(--mono);letter-spacing:-.06em;margin-left:auto;white-space:nowrap}
+.focus .count{font:700 14px var(--mono);align-self:stretch;display:grid;place-items:center;border-right:1px solid #173e352a;padding-right:14px;min-width:38px}
+#withhold{background:repeating-linear-gradient(130deg,#f2f3ee 0,#f2f3ee 16px,#f8f9f3 16px,#f8f9f3 32px);padding:48px 24px;min-height:222px;border-radius:12px;overflow-wrap:anywhere}
+#withhold strong{font:600 19px var(--mono);display:block;margin:12px 0}
+.readout{display:grid;grid-template-columns:265px minmax(0,1fr);gap:26px;border-radius:15px;background:var(--ink);color:#fcfcf7;margin:24px 0 14px;padding:24px 28px}
+.readout .micro{color:#a8cfbd;font-size:11px}.readout h2{font-size:23px;margin-top:6px;letter-spacing:-.04em;line-height:1.22}
+#path{display:flex;gap:10px;flex-wrap:wrap;align-items:center;font:600 14px var(--mono)}
+#path span{background:#ffffff12;box-shadow:inset 0 0 0 1px #ffffff24;border-radius:6px;padding:6px 12px;overflow-wrap:anywhere}
+#path i{font-style:normal;color:#b4d5c7}
+#context{font-size:15px;line-height:1.45;color:#d1e1d9;margin-top:10px}
+.ledger{border-bottom:1px solid var(--line);padding:10px 0 20px}summary{cursor:pointer;font-weight:650}.table-wrap{overflow-x:auto}table{border-collapse:collapse;min-width:100%;text-align:right;margin-top:14px;font-size:14px;font-family:var(--mono)}th,td{padding:10px;white-space:nowrap;border-bottom:1px solid var(--line)}tr> :first-child{text-align:left}
+footer{color:var(--muted);padding:18px 0 30px;font-size:13px;gap:10px;flex-wrap:wrap}
+dialog{width:min(92%,590px);background:var(--paper);color:inherit;border:0;border-radius:15px;padding:30px;max-height:88vh;overflow:auto}
+dialog::backdrop{background:#001d19a3}
+dialog p{color:var(--muted);margin:14px 0}dialog h2{margin-top:10px}
+dl,pre,textarea{padding:14px;background:#edf0e9;border-radius:8px;overflow:auto}dt{font-size:13px;font-weight:700}
+dd{margin:1px 0 11px;overflow-wrap:anywhere;font:13px/1.38 var(--mono)}dd:last-child{margin:0}
+pre,textarea{font:14px/1.48 var(--mono)}.close{float:right;font-size:28px;line-height:1;padding:2px 6px}
+textarea{display:block;width:100%;margin:9px 0;border:1px solid var(--line);resize:vertical}.error{color:#972b0a;font-weight:650;margin:8px 0}
+[hidden]{display:none!important}
+@media(max-width:1040px){.frame{width:93%}.desk{grid-template-columns:207px minmax(0,1fr);gap:20px}.paper{padding:22px}.seg button{font-size:13px;padding:8px}.result h2{font-size:27px}.intro p{font-size:16px}.overview{font-size:15px}.readout{grid-template-columns:210px minmax(0,1fr)}}
+@media(max-width:855px){.desk,.readout{grid-template-columns:1fr}.rail{padding-top:0}.switches{grid-template-columns:repeat(4,1fr);gap:5px;margin:6px 0}.switches button{padding:11px 10px;gap:7px;font-size:14px}.switches button[aria-pressed=true]:after{display:none}.settings{margin:12px 0 0;padding-top:10px}.settings p,.annotation{display:none}#controls{margin-top:8px}#controls .toggle{margin:5px 0 0}.intro{margin:23px 0}.mast-note{display:none}.readout{gap:14px}}
+@media(max-width:600px){.frame{width:92%}.mast{height:62px}.mast,.actions{gap:12px}.wordmark{font-size:22px}.wordmark svg{width:27px}.bare{border:none;padding:6px 0}.offline{display:none}.intro{display:block;margin:22px 0 16px}.intro p{font-size:15px;max-width:34ch}.intro button{margin-top:12px;display:block;padding:8px 13px;font-size:14px}.switches{grid-template-columns:1fr 1fr}.switches button{font-size:14px;gap:10px}.paper{padding:18px 14px 13px}.result{display:block}.result h2{font-size:27px}.seg{width:max-content;margin-top:12px}.seg button{padding:8px 12px}.meta{gap:9px}.key{font-size:12px}#story{font-size:15px}.graph svg{min-width:0}#volumes button{font-size:14px}.focus{padding:12px;gap:7px;align-items:flex-start;flex-direction:column}.focus .reading{font-size:20px;margin:0}.focus .count{display:none}.readout{padding:20px}.readout h2{font-size:22px}#path{font-size:13px;gap:6px}#path span{padding:6px 8px}dialog{padding:20px}footer{font-size:12px}}
+@media(max-width:855px){.annotation.changed{display:block;margin:8px 0 0;font-size:13px}.annotation.changed:before{display:none}}
+@media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<a class="skip" href="#sim">Skip to simulation</a>
+<header><div class="frame mast">
+  <div class="wordmark"><svg width="39" height="42" viewBox="0 0 48 48" fill="currentColor" aria-hidden="true">
+    <path fill="#e95f28" d="M24 1 46 12 24 23 2 12Z"/><path d="M2 17 24 28 46 17V24L24 35 2 24zM2 29 24 40 46 29V36L24 47 2 36Z"/>
+  </svg>Headroom</div>
+  <div class="micro mast-note">Storage preflight &nbsp; / &nbsp; 01</div>
+  <div class="actions"><span class="offline"><i></i> Offline</span><button class="bare" id="proofOpen">Knolo receipt <span aria-hidden="true">↗</span></button></div>
+</div></header>
+<main class="frame" id="sim">
+  <div class="intro">
+    <div><h1>Will it fit<span>?</span></h1><p>Check the peak before the cleanup. Compare every legal order, one volume at a time.</p></div>
+    <button id="customOpen" class="solid"><span aria-hidden="true">{ }</span> Try a JSON plan</button>
+  </div>
+  <div class="desk">
+    <aside class="rail">
+      <div class="cases">
+        <h2 class="micro">Choose a case</h2>
+        <div class="switches" id="cases">
+          <button type="button" data-case="install"><b>01</b>Model install</button>
+          <button type="button" data-case="crossed"><b>02</b>Crossed copies</button>
+          <button type="button" data-case="exact"><b>03</b>One byte over</button>
+          <button type="button" data-case="missing"><b>04</b>Unknown size</button>
+        </div>
+      </div>
+      <section class="settings">
+        <div class="split"><h2 class="micro">Adjust the plan</h2><button id="reset" class="link">Reset</button></div>
+        <div id="controls"></div>
+        <div id="sourceInfo" class="annotation"></div>
+      </section>
+    </aside>
+    <section class="paper" aria-label="Storage outcomes">
+      <div class="result">
+        <div><div class="micro" id="counter"></div><h2 id="conclusion" aria-live="polite"></h2></div>
+        <div class="seg" id="seg" role="group" aria-label="Choose a schedule">
+          <button id="worst">Worst order</button><button id="best">Best order</button>
+        </div>
+      </div>
+      <p id="story"></p>
+      <div id="plotArea">
+        <div class="meta"><div id="volumes" role="group" aria-label="Volume"></div>
+          <div class="key"><span class="swatch"></span> In use <span class="swatch over"></span> Over budget</div></div>
+        <div id="graph" class="graph"></div>
+        <div id="focus" class="focus" aria-live="polite"></div>
+      </div>
+      <div id="withhold" hidden></div>
+    </section>
+  </div>
+  <section class="readout">
+    <div><div class="micro">Decision / serial execution</div><h2 id="advice"></h2></div>
+    <div><div id="path"></div><p id="context"></p></div>
+  </section>
+  <details class="ledger" id="ledger"><summary>Inspect exact bytes and release events</summary>
+    <div class="table-wrap" id="ledgerTable"></div></details>
+  <footer><span>Read-only simulation. No drive scans or uploads.</span><span>Original cases · Apache-2.0 · Codex assisted</span></footer>
+</main>
+<dialog id="sourceDialog" aria-labelledby="proofTitle">
+  <form method="dialog"><button class="close" aria-label="Close receipt">×</button></form>
+  <div class="micro">Evidence / 01</div><h2 id="proofTitle">What was verified?</h2>
+  <p>Knolo replayed the retrieval of the decision rules. Its receipt binds a query to the pinned image. The planner separately checks the arithmetic, input files and schedules.</p>
+  <p><strong>The snapshot covers four synthetic examples.</strong> Changes you make here are local simulations. No receipt certifies the state of your drive.</p>
+  <dl id="hashes"></dl>
+  <p>Check the original files from the repository with Node.js 22 or newer.</p>
+  <pre>npm ci --ignore-scripts
+npm run verify
+npm run replay</pre>
+</dialog>
+<dialog id="customDialog" aria-labelledby="customTitle">
+  <form method="dialog"><button class="close" aria-label="Close JSON editor">×</button></form>
+  <div class="micro">Local input</div><h2 id="customTitle">Try a plan</h2>
+  <p>Use anonymous volume IDs and decimal byte strings. Set uncertain byte counts to <code>null</code>. Up to 16 serial steps. Edits stay in this tab.</p>
+  <label for="input" class="micro">Plan JSON</label><textarea spellcheck="false" id="input" rows="13" maxlength="65536"></textarea>
+  <div class="error" id="error" role="alert"></div>
+  <div class="split"><button id="sample" class="link">Load example</button><button id="apply" class="solid">Check plan</button></div>
+</dialog>
+<noscript>This offline visualization requires JavaScript. Use the included command-line verifier to inspect the examples.</noscript>
+<script>'use strict';
+(() => {
+// The unit of a decision is a completed down-set of a dependency DAG.
+// All arithmetic concerning storage is in integer bytes. No file I/O.
+const idPattern = /^[A-Za-z][A-Za-z0-9_-]{0,39}$/;
+const bytePattern = /^(0|[1-9][0-9]{0,24})$/;
+const min = (a, b) => a < b ? a : b;
+const max = (a, b) => a > b ? a : b;
+const improve = (previous, next) => previous === undefined || next > previous;
+
+function requireThat(ok, at) {
+  if (!ok) throw new TypeError(at);
+}
+
+function record(value, keys, at) {
+  requireThat(value !== null && typeof value === 'object' && !Array.isArray(value), at);
+  requireThat(Object.keys(value).length === keys.length &&
+    keys.every(k => Object.hasOwn(value, k)), at + ' must have exactly ' + keys.join(', '));
+}
+
+function sequence(value, limit, at) {
+  requireThat(Array.isArray(value) && value.length <= limit, at + ' must be an array of at most ' + limit);
+  return value;
+}
+
+function names(items, at) {
+  const result = new Map();
+  items.forEach((item, i) => {
+    const id = item?.id;
+    requireThat(typeof id === 'string' && idPattern.test(id), at + '[' + i + '].id is invalid');
+    requireThat(!result.has(id), 'duplicate ' + at + ' id ' + id);
+    result.set(id, i);
+  });
+  return result;
+}
+
+function prepare(plan) {
+  record(plan, ['version', 'volumes', 'steps'], 'plan');
+  requireThat(plan.version === 1, 'unsupported plan version');
+  const volumes = sequence(plan.volumes, 6, 'volumes');
+  const steps = sequence(plan.steps, 16, 'steps');
+  requireThat(volumes.length > 0 && steps.length > 0, 'supply volumes and steps');
+  const volumeById = names(volumes, 'volume');
+  const stepById = names(steps, 'step');
+  const missing = [];
+  const parse = (s, at) => {
+    if (s === null) {
+      missing.push(at);
+      return 0n; // placeholder during validation, never used for a verdict
+    }
+    requireThat(typeof s === 'string' && bytePattern.test(s), at + ' needs an unsigned decimal byte string or null');
+    return BigInt(s);
+  };
+  const capacity = volumes.map(v => {
+    record(v, ['id', 'free', 'reserve'], v.id);
+    return parse(v.free, v.id + '.free') - parse(v.reserve, v.id + '.reserve');
+  });
+  const extents = new Map();
+  const ops = steps.map((s, i) => {
+    record(s, ['id', 'after', 'write', 'release'], s.id);
+    let deps = 0;
+    for (const d of sequence(s.after, 15, s.id + '.after')) {
+      requireThat(stepById.has(d), s.id + ' names an unknown predecessor');
+      const bit = 1 << stepById.get(d);
+      requireThat(!(deps & bit), s.id + ' repeats a predecessor');
+      deps |= bit;
+    }
+    const write = volumes.map(() => 0n);
+    for (const a of sequence(s.write, 64, s.id + '.write')) {
+      record(a, ['id', 'volume', 'bytes'], s.id + '.write');
+      requireThat(typeof a.id === 'string' && idPattern.test(a.id), s.id + ' has an invalid extent id');
+      requireThat(!extents.has(a.id) && extents.size < 96, 'duplicate extent or more than 96 extents');
+      requireThat(volumeById.has(a.volume), a.id + ' names an unknown volume');
+      const volume = volumeById.get(a.volume);
+      const bytes = parse(a.bytes, s.id + '.' + a.id + '.bytes');
+      extents.set(a.id, { creator: i, volume, bytes, released: false });
+      write[volume] += bytes;
+    }
+    return { id: s.id, deps, write, delta: write.slice() };
+  });
+  // Transitive predecessor sets are also the proof that a released extent exists.
+  for (let i = 0; i < ops.length; i++) {
+    for (const op of ops) if (op.deps & (1 << i)) op.deps |= ops[i].deps;
+  }
+  ops.forEach((op, i) => {
+    requireThat(!(op.deps & (1 << i)), 'cyclic dependency at ' + op.id);
+    for (const id of sequence(steps[i].release, 96, op.id + '.release')) {
+      const a = extents.get(id);
+      requireThat(a && !a.released, op.id + ' releases an unknown or already released extent');
+      requireThat(a.creator === i || (op.deps & (1 << a.creator)),
+        op.id + ' could release ' + id + ' before its write');
+      a.released = true;
+      op.delta[a.volume] -= a.bytes;
+    }
+  });
+  return { volumes, ops, capacity, missing };
+}
+
+const strings = values => values.map(String);
+
+function replay(path, { volumes, ops, capacity }) {
+  let live = volumes.map(() => 0n);
+  const peak = live.slice();
+  const order = [];
+  let firstBreach = null;
+  const trace = [];
+  function inspect(name, transient) {
+    for (let j = 0; j < volumes.length; j++) {
+      peak[j] = max(peak[j], transient[j]);
+      if (!firstBreach && transient[j] > capacity[j]) {
+        firstBreach = { at: name, volume: volumes[j].id, shortBy: String(transient[j] - capacity[j]) };
+      }
+    }
+  }
+  inspect(null, live);
+  for (const index of path) {
+    const op = ops[index];
+    const transient = live.map((n, j) => n + op.write[j]);
+    inspect(op.id, transient);
+    live = live.map((n, j) => n + op.delta[j]);
+    order.push(op.id);
+    trace.push({ step: op.id, beforeRelease: strings(transient), afterRelease: strings(live) });
+  }
+  const margin = capacity.map((n, j) => n - peak[j]).reduce(min);
+  return { order, peak: strings(peak), margin: String(margin), firstBreach, trace };
+}
+
+/** Check a proposed complete serial schedule independently of the optimizer. */
+function checkOrder(plan, order) {
+  const model = prepare(plan);
+  requireThat(!model.missing.length, 'unknown sizes prevent replay');
+  requireThat(Array.isArray(order) && order.length === model.ops.length, 'incomplete order');
+  let mask = 0;
+  const indices = order.map(id => {
+    const i = model.ops.findIndex(op => op.id === id);
+    requireThat(i >= 0 && !(mask & (1 << i)), 'unknown or repeated step');
+    requireThat(!(model.ops[i].deps & ~mask), 'unsatisfied predecessor at ' + id);
+    mask |= 1 << i;
+    return i;
+  });
+  return replay(indices, model);
+}
+
+/** Exhaustive subset DP, O(V n 2^n). A serial step writes before it releases. */
+function analyze(plan) {
+  const model = prepare(plan);
+  const { ops, capacity, volumes, missing } = model;
+  if (missing.length) return { verdict: 'unknown', missing };
+  const count = 1 << ops.length;
+  const last = count - 1;
+  // At most 16! orders fit exactly in Number. Byte margins stay BigInt.
+  const orders = new Float64Array(count);
+  const safe = new Float64Array(count);
+  const best = new Array(count);
+  const worst = new Array(count);
+  const lower = volumes.map(() => new Array(count));
+  const maxPeak = volumes.map(() => 0n);
+  const parentBest = new Int8Array(count);
+  const parentWorst = new Int8Array(count);
+  best[0] = worst[0] = capacity.reduce(min);
+  orders[0] = 1;
+  safe[0] = Number(best[0] >= 0n);
+  for (const table of lower) table[0] = 0n;
+  let visited = 0;
+  for (let mask = 0; mask < last; mask++) {
+    if (!orders[mask]) continue;
+    visited++;
+    const live = volumes.map(() => 0n);
+    for (let bits = mask; bits; bits &= bits - 1) {
+      const delta = ops[31 - Math.clz32(bits & -bits)].delta;
+      for (let j = 0; j < live.length; j++) live[j] += delta[j];
+    }
+    for (let i = 0; i < ops.length; i++) {
+      const step = ops[i];
+      if ((mask & (1 << i)) || (step.deps & ~mask)) continue;
+      const next = mask | (1 << i);
+      let slack;
+      for (let j = 0; j < live.length; j++) {
+        const high = live[j] + step.write[j];
+        const remaining = capacity[j] - high;
+        slack = j === 0 ? remaining : min(slack, remaining);
+        maxPeak[j] = max(maxPeak[j], high);
+        const bound = max(lower[j][mask], high);
+        if (lower[j][next] === undefined || bound < lower[j][next]) lower[j][next] = bound;
+      }
+      orders[next] += orders[mask];
+      if (slack >= 0n) safe[next] += safe[mask];
+      const good = min(best[mask], slack);
+      const bad = min(worst[mask], slack);
+      if (improve(best[next], good)) {
+        best[next] = good;
+        parentBest[next] = i;
+      }
+      if (worst[next] === undefined || bad < worst[next]) {
+        worst[next] = bad;
+        parentWorst[next] = i;
+      }
+    }
+  }
+  function witness(parent) {
+    const path = [];
+    for (let m = last; m; m ^= 1 << parent[m]) path.push(parent[m]);
+    return replay(path.reverse(), model);
+  }
+  return {
+    verdict: safe[last] === orders[last] ? 'all' : safe[last] ? 'some' : 'none',
+    schedules: orders[last], fitting: safe[last], states: visited + 1,
+    volumes: volumes.map((v, j) => ({
+      id: v.id, budget: String(capacity[j]),
+      minPeak: String(lower[j][last]), maxPeak: String(maxPeak[j])
+    })),
+    best: witness(parentBest), worst: witness(parentWorst)
+  };
+}
+
+const examples = {"install":{"version":1,"volumes":[{"id":"Stage","free":"15032385536","reserve":"2147483648"},{"id":"Library","free":"11811160064","reserve":"2147483648"}],"steps":[{"id":"Fetch","after":[],"write":[{"id":"archive","volume":"Stage","bytes":"4294967296"}],"release":[]},{"id":"Expand","after":["Fetch"],"write":[{"id":"expanded","volume":"Stage","bytes":"7516192768"}],"release":["archive"]},{"id":"Publish","after":["Expand"],"write":[{"id":"model","volume":"Library","bytes":"7516192768"}],"release":["expanded"]},{"id":"Index","after":["Fetch"],"write":[{"id":"catalog","volume":"Stage","bytes":"5368709120"}],"release":[]},{"id":"Tidy","after":["Publish","Index"],"write":[],"release":["catalog"]}]},"crossed":{"version":1,"volumes":[{"id":"Left","free":"8589934592","reserve":"2147483648"},{"id":"Right","free":"8589934592","reserve":"2147483648"}],"steps":[{"id":"ToRight","after":[],"write":[{"id":"tmpL","volume":"Left","bytes":"6442450944"},{"id":"fileR","volume":"Right","bytes":"6442450944"}],"release":["tmpL"]},{"id":"ToLeft","after":[],"write":[{"id":"tmpR","volume":"Right","bytes":"6442450944"},{"id":"fileL","volume":"Left","bytes":"6442450944"}],"release":["tmpR"]}]},"missing":{"version":1,"volumes":[{"id":"Stage","free":"15032385536","reserve":"2147483648"},{"id":"Library","free":"11811160064","reserve":"2147483648"}],"steps":[{"id":"Fetch","after":[],"write":[{"id":"archive","volume":"Stage","bytes":"4294967296"}],"release":[]},{"id":"Expand","after":["Fetch"],"write":[{"id":"expanded","volume":"Stage","bytes":null}],"release":["archive"]},{"id":"Publish","after":["Expand"],"write":[{"id":"model","volume":"Library","bytes":"7516192768"}],"release":["expanded"]},{"id":"Index","after":["Fetch"],"write":[{"id":"catalog","volume":"Stage","bytes":"5368709120"}],"release":[]},{"id":"Tidy","after":["Publish","Index"],"write":[],"release":["catalog"]}]},"exact":{"version":1,"volumes":[{"id":"Stage","free":"13958643712","reserve":"2147483648"}],"steps":[{"id":"Keep","after":[],"write":[{"id":"part1","volume":"Stage","bytes":"4294967296"}],"release":[]},{"id":"Swap","after":["Keep"],"write":[{"id":"part2","volume":"Stage","bytes":"7516192768"}],"release":["part1"]}]}};
+const proof = {"Receipt ID":"qr_377f5b027bbd4315922d165b","V5 SHA-256":"ac037767a524c6d689fdd1ac1f8fb16fec77d0221a96606b8212b1d93e41760e","State root":"sha256-a20f678e3e705bcba6e8ffc019fb0b4a0e9985dca98698f294b651a2df4959d8","Bundle digest":"sha256-3332e1d62ef40911f4fc00f68c0027c19c08e9af627890316010c629226aa86d"};
+// All examples and logic come from local files at build time.
+const el = id => document.getElementById(id);
+const gi = 1073741824n;
+const pressed = (button, enabled) => button.setAttribute('aria-pressed', String(enabled));
+const clone = x => JSON.parse(JSON.stringify(x));
+const fmt = n => BigInt(n).toLocaleString('en-US');
+function amount(n) {
+  n = BigInt(n);
+  if (!n) return '0 B';
+  if (n % gi === 0n) return n / gi + ' GiB';
+  if (n % 1048576n === 0n) return n / 1048576n + ' MiB';
+  if (n < 1048576n && n > -1048576n) return fmt(n)+' B';
+  return '≈' + (Number(n) / Number(gi)).toLocaleString('en-US',{maximumFractionDigits:3}) + ' GiB';
+}
+let caseName, plan, original, report, mode, volume, active;
+function loadCase(name, data = examples[name]) {
+  caseName = name;
+  plan = clone(data);
+  original = clone(plan);
+  volume = 0;
+  mode = 'worst';
+  document.querySelectorAll('[data-case]').forEach(b => pressed(b,b.dataset.case === name));
+  const ctl = el('controls');
+  const slider = (label,low,high,initial) =>
+    '<div class="split"><label for="range">'+label+'</label><output id="number" for="range"></output></div>' +
+    '<input id="range" type="range" min="'+low+'" max="'+high+'" value="'+initial+'">' +
+    '<div class="split minmax"><span>'+low+' GiB</span><span>'+high+' GiB</span></div>';
+  const toggle = (text) => '<label class="toggle"><input type="checkbox" id="toggle">'+text+'</label>';
+  if (name === 'install') {
+    ctl.innerHTML = slider('Stage free',10,20,14) + toggle('Index after publish') +
+      '<p>Keep 2 GiB free on each drive. The expanded model and archive overlap while unpacking.</p>';
+  } else if (name === 'crossed') {
+    ctl.innerHTML = slider('Left free',7,15,8) + '<p>Two transfers use each other’s destination as scratch. Each drive keeps a 2 GiB reserve.</p>';
+  } else if (name === 'missing') {
+    ctl.innerHTML = toggle('Supply the 7 GiB estimate') + '<p>Leave the estimate unknown to see why a planner may need to stop.</p>';
+  } else if (name === 'exact') {
+    ctl.innerHTML = toggle('Add one byte') + '<p>Watch the equality boundary. Rounded GiB labels can conceal the extra byte.</p>';
+  } else {
+    ctl.innerHTML = '<p>Inspect or edit your custom ledger using the JSON editor. No data leaves the tab.</p>';
+  }
+  const refresh = () => {
+    if (el('range')) {
+      el('number').textContent = el('range').value+' GiB';
+      plan.volumes[0].free = String(BigInt(el('range').value) * gi);
+    }
+    if (name === 'install') plan.steps[3].after = [el('toggle').checked?'Publish':'Fetch'];
+    if (name === 'missing') plan.steps[1].write[0].bytes = el('toggle').checked?String(7n*gi):null;
+    if (name === 'exact') plan.steps[1].write[0].bytes = String(7n*gi + (el('toggle').checked?1n:0n));
+    recalculate();
+  };
+  if (el('range')) el('range').addEventListener('input',refresh);
+  if (el('toggle')) el('toggle').addEventListener('change',refresh);
+  refresh();
+}
+
+function recalculate() {
+  report = analyze(plan);
+  const {verdict, schedules, fitting} = report;
+  const modified = caseName === 'custom' || JSON.stringify(plan) !== JSON.stringify(original);
+  el('sourceInfo').classList.toggle('changed',modified);
+  el('sourceInfo').textContent = modified ? 'Local what-if. These changes are outside the pinned examples.'
+    : 'Original case from the pinned Knolo pack. All example sizes are synthetic.';
+  const unknown = verdict === 'unknown';
+  el('plotArea').hidden = el('ledger').hidden = unknown;
+  el('withhold').hidden = !unknown;
+  el('seg').hidden = unknown || schedules < 2;
+  el('counter').textContent = unknown ? 'Missing evidence' : schedules === 1
+    ? fitting ? 'The only legal order fits' : 'The only legal order fails'
+    : fmt(fitting)+' of '+fmt(schedules)+' orders fit';
+  el('conclusion').textContent = {
+    all:'Within budget.', some:'Order matters.', none:'No order fits.', unknown:'Need more data.'
+  }[verdict];
+  el('advice').textContent = {
+    all:'Any legal order fits.', some:'Use a fixed order.', none:'Stop before writing.', unknown:'Hold this plan.'
+  }[verdict];
+  el('path').replaceChildren();
+  if (unknown) {
+    el('story').textContent = 'An unknown size can change the peak. No schedule can be recommended yet.';
+    el('withhold').textContent = 'Missing byte estimates';
+    for (const key of report.missing) {
+      const line = document.createElement('strong');
+      line.textContent = key;
+      el('withhold').append(line);
+    }
+    el('context').textContent = 'Supply the missing measurements before rechecking. Never count an unknown allocation as zero.';
+    el('volumes').replaceChildren();
+    el('graph').replaceChildren();
+    return;
+  }
+  const chosen = report.best;
+  if (verdict !== 'none') {
+    chosen.order.forEach((id,i) => {
+      const pill = document.createElement('span');
+      pill.textContent = id;
+      if (i) { const arrow = document.createElement('i'); arrow.textContent='→';el('path').append(arrow); }
+      el('path').append(pill);
+    });
+  } else {
+    el('path').textContent = 'Best attainable minimum margin: '+fmt(chosen.margin)+' bytes';
+  }
+  el('context').textContent = verdict === 'none'
+    ? 'Even the best serial order crosses a limit. Review the volumes and allocation sizes before trying again.'
+    : 'This order leaves at least '+amount(chosen.margin)+' beyond the reserves. Running steps in parallel can change the peak.';
+  if (caseName === 'crossed' && !modified) {
+    el('context').textContent = 'Each drive can peak at 6 GiB on its own. The two minima belong to different orders. Neither order fits both drives.';
+  }
+  showBreach();
+  draw();
+}
+
+function showBreach() {
+  const breach = report[mode]?.firstBreach;
+  if (breach) volume = report.volumes.findIndex(v => v.id === breach.volume);
+}
+
+function draw() {
+  const r = report[mode];
+  if (!r) return;
+  const v = report.volumes[volume];
+  const budget = BigInt(v.budget);
+  const peak = BigInt(r.peak[volume]);
+  const breach = r.firstBreach;
+  const name = v.id;
+  const where = breach ? (breach.at || 'the initial snapshot') : '';
+  pressed(el('worst'),mode === 'worst');
+  pressed(el('best'),mode === 'best');
+  el('story').textContent = breach ? where + ' exceeds the ' + breach.volume + ' budget by ' + amount(breach.shortBy) + '. ' +
+    (report.fitting ? 'Compare the best order to avoid the spike.' : 'Each volume must fit in the same order.')
+    : 'Every step in this order respects the reserves. '+
+      (report.verdict === 'some'?'A different order can still run out of space.':'All writes are counted before each release.');
+  if (caseName === 'install' && !breach) {
+    el('story').textContent = 'Waiting to index keeps the staging peak at '+ amount(r.peak[0])+'. The same 7 GiB model lands in the library.';
+    if (r.order.indexOf('Index') < r.order.indexOf('Expand'))
+      el('story').textContent = 'The staging drive can now hold even the early index. The same 7 GiB model lands in the library.';
+  }
+  el('counter').classList.toggle('over',!!breach);
+  el('conclusion').closest('.paper').classList.toggle('bad',!!breach);
+  el('volumes').replaceChildren();
+  report.volumes.forEach((vol,i) => {
+    const button = document.createElement('button');
+    button.textContent = vol.id;
+    button.title = 'Inspect '+vol.id;
+    pressed(button,i === volume);
+    button.onclick = () => {volume = i;draw();el('volumes').children[i].focus({preventScroll:true});};
+    el('volumes').append(button);
+  });
+  const values = r.trace.map(x => BigInt(x.beforeRelease[volume]));
+  active = Math.max(0,values.findIndex(value => value === peak));
+  const wrap = el('graph');
+  const mobile = wrap.clientWidth < 570;
+  const n = values.length;
+  const width = Math.max(mobile ? 340 : 710, n * (mobile ? 57 : 91) + 35);
+  const height = mobile ? 218 : 250;
+  const floor = height - 42;
+  const span = floor - 44;
+  const left = mobile ? 10:22;
+  const slot = (width - left*2) / n;
+  const unit = Math.max(1,Math.min(slot*.55,mobile?48:85));
+  const thick = Math.min(unit*.19,14);
+  const scale = Number(max(max(0n,budget),peak) || 1n);
+  const y = x => floor - Number(x)/scale*span;
+  const guide = y(max(budget,0n));
+  const maxLabel = amount(budget) + ' budget';
+  let svg = '<svg role="group" aria-label="Byte allocations by event" viewBox="0 0 '+width+' '+height+'" style="min-width:'+(n>5?width:0)+'px">' +
+    '<defs><pattern id="warnLines" width="6" height="6" patternUnits="userSpaceOnUse" patternTransform="rotate(35)"><rect width="6" height="6" fill="#e9672d"/><rect width="2" height="6" fill="#ffab71"/></pattern></defs>';
+  for (let i=0;i<=4;i++) {
+    const level = floor-i*span/4;
+    svg += '<path d="M5 '+level+'H'+(width-5)+'" fill="none" stroke="#d4ded6" stroke-dasharray="'+(i?'2 4':'0')+'"/>';
+  }
+  svg+='<path d="M4 '+guide+'H'+(width-8)+'" stroke="#354b46" fill="none" stroke-width="1.25" stroke-dasharray="5 4" pointer-events="none"/>';
+  values.forEach((value,i) => {
+    const x = left+(i+.5)*slot;
+    const top = y(value), depth = thick;
+    const a = x-unit/2,b = x+unit/2;
+    const over = value > budget;
+    const color = over?'#d55120':'#297960';
+    const id = r.trace[i].step;
+    const labelSize = mobile ? 12:14;
+    const label = id.length > (mobile?8:12) ? id.slice(0,mobile?6:10)+'…' : id;
+    const valueLabel = value % gi === 0n ? String(value/gi) : '≈'+Number((Number(value)/Number(gi)).toPrecision(3));
+    const displayValue = valueLabel.length>8 ? (Number(value)/Number(gi)).toExponential(1) : valueLabel;
+    svg += '<g tabindex="0" role="button" class="bar" data-index="'+i+'" aria-label="'+id+', '+fmt(value)+' bytes" aria-pressed="'+(active===i)+'">' +
+     '<title>'+id+' · '+fmt(value)+' bytes before release</title>'+
+     '<rect class="hit" x="'+(x-slot*.48)+'" y="18" width="'+(slot*.96)+'" height="'+(height-23)+'" rx="6"/>' +
+     '<g pointer-events="none">';
+    if (value > 0n) {
+      svg += '<path d="M'+a+' '+top+'L'+x+' '+(top+depth)+'V'+(floor+depth)+'L'+a+' '+floor+'Z" fill="#439579"/>'+
+        '<path d="M'+x+' '+(top+depth)+'L'+b+' '+top+'V'+floor+'L'+x+' '+(floor+depth)+'Z" fill="#1d6855"/>';
+      if(over){
+        const bottom = Math.min(floor,Math.max(guide,top+2));
+        svg += '<path d="M'+a+' '+top+'L'+x+' '+(top+depth)+'V'+(bottom+depth)+'L'+a+' '+bottom+'Z" fill="url(#warnLines)"/>' +
+          '<path d="M'+x+' '+(top+depth)+'L'+b+' '+top+'V'+bottom+'L'+x+' '+(bottom+depth)+'Z" fill="#c44c1d"/>';
+      }
+      const size = value % gi === 0n && value <= 20n*gi ? Number(value/gi) : 0;
+      for(let tick=1;tick<size;tick++){
+        const yy = top+(floor-top)*tick/size;
+        svg += '<path d="M'+a+' '+yy+'L'+x+' '+(yy+depth)+'L'+b+' '+yy+'" fill="none" stroke="#fff" opacity=".46" stroke-width=".85"/>';
+      }
+    }
+    svg += '<path d="M'+a+' '+top+'L'+x+' '+(top-depth)+'L'+b+' '+top+'L'+x+' '+(top+depth)+'Z" stroke="'+(value?'none':'#b3c8b9')+'" fill="'+(value===0n?'#e7eee6':over?'#ff9b5f':'#83c3a4')+'"/>'+
+      '<text x="'+x+'" y="'+(top-depth-6)+'" text-anchor="middle" style="paint-order:stroke;stroke:#fffefa;stroke-width:4px;fill:'+color+';font-weight:700;font-size:'+labelSize+'px">'+displayValue+'</text></g>'+
+      '<text class="label" text-anchor="middle" style="font-size:'+labelSize+'px" x="'+x+'" y="'+(height-12)+'">'+label+'</text>' +
+      '<rect id="sel'+i+'" x="'+(x-11)+'" y="'+(height-5)+'" width="22" height="3" fill="#133c33" rx="1" opacity="'+(active===i?1:0)+'"/></g>';
+  });
+  svg+='<text x="4" y="12" font-size="'+(mobile?10:12)+'">GiB · before release</text><text text-anchor="end" x="'+(width-6)+'" y="12" style="font-weight:700;fill:#122f2d;font-size:'+(mobile?10:12)+'px">'+maxLabel+'</text></svg>';
+  wrap.innerHTML=svg;
+  function inspect(i) {
+    active = i;
+    const t = r.trace[i], before=BigInt(t.beforeRelease[volume]), after=BigInt(t.afterRelease[volume]);
+    const delta = budget-before;
+    const focus=el('focus');
+    const stepName = plan.steps.find(s=>s.id===t.step);
+    focus.classList.toggle('warn',delta<0);
+    focus.innerHTML='<span class="count">'+String(i+1).padStart(2,'0')+'</span><div><strong>'+t.step+' · '+name+'</strong>'+
+      amount(before)+' in use, '+amount(before-after)+' released, '+amount(after)+' left in use.'+
+      '</div><div class="reading">'+(delta<0?'−':'+')+amount(delta<0?-delta:delta)+'</div>';
+    focus.title='Margin to budget: '+fmt(delta)+' bytes. Writes in step: '+(stepName.write.map(w=>w.id).join(', ')||'none');
+    wrap.querySelectorAll('.bar').forEach((bar,j) => {
+      pressed(bar,j===i);
+      el('sel'+j).setAttribute('opacity',j===i?'1':'0');
+    });
+  }
+  wrap.querySelectorAll('.bar').forEach((bar,i) => {
+    bar.onclick=()=>inspect(i);
+    bar.onkeydown=e=>{
+      if(e.key==='Enter'||e.key===' '){ e.preventDefault();inspect(i); }
+    };
+  });
+  inspect(active);
+  el('ledgerTable').innerHTML='<table><thead><tr><th>Step</th><th>Volume</th><th>Budget</th><th>Before release</th><th>After release</th><th>Margin</th></tr></thead><tbody>'+
+    r.trace.map(t=>report.volumes.map((v,i)=>'<tr><td>'+t.step+'</td><td>'+v.id+'</td><td>'+fmt(v.budget)+'</td><td>'+fmt(t.beforeRelease[i])+'</td><td>'+fmt(t.afterRelease[i])+'</td><td>'+fmt(BigInt(v.budget)-BigInt(t.beforeRelease[i]))+'</td></tr>').join('')).join('')+'</tbody></table>';
+}
+
+for(const button of document.querySelectorAll('[data-case]')) button.onclick=()=>loadCase(button.dataset.case);
+for(const k of ['best','worst']) el(k).onclick=()=>{mode=k;showBreach();draw();};
+el('reset').onclick=()=>loadCase(caseName,original);
+el('proofOpen').onclick=()=>el('sourceDialog').showModal();
+el('customOpen').onclick=()=>{el('input').value=JSON.stringify(plan,null,2);el('error').textContent='';el('customDialog').showModal();};
+el('sample').onclick=()=>{el('input').value=JSON.stringify(examples.install,null,2);el('error').textContent='';};
+el('apply').onclick=()=>{
+  try {
+    const value=JSON.parse(el('input').value);
+    analyze(value);
+    el('customDialog').close();
+    loadCase('custom',value);
+  }catch(e){el('error').textContent='Check the plan. '+e.message;}
+};
+for (const [name,value] of Object.entries(proof)) {
+  const dt=document.createElement('dt'),dd=document.createElement('dd');
+  dt.textContent=name;dd.textContent=value;el('hashes').append(dt,dd);
+}
+let cachedWidth = 0;
+new ResizeObserver(entries=>{
+  const width=entries[0].contentRect.width;
+  if (width && width!==cachedWidth && report && report.verdict!=='unknown') {
+    cachedWidth = width;
+    draw();
+  }
+}).observe(el('graph'));
+loadCase('install');
+
+})();</script></body></html>

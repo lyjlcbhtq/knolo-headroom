@@ -1,0 +1,8 @@
+{
+  "version": 1,
+  "default": "deny",
+  "rules": [
+    { "effect": "allow", "action": "query", "principal": "headroom:reader" },
+    { "effect": "allow", "action": "read", "principal": "headroom:reader", "kind": "chunk" }
+  ]
+}

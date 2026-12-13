@@ -1,0 +1,352 @@
+{
+  "install": {
+    "verdict": "some",
+    "schedules": 3,
+    "fitting": 2,
+    "states": 8,
+    "volumes": [
+      {
+        "id": "Stage",
+        "budget": "12884901888",
+        "minPeak": "11811160064",
+        "maxPeak": "17179869184"
+      },
+      {
+        "id": "Library",
+        "budget": "9663676416",
+        "minPeak": "7516192768",
+        "maxPeak": "7516192768"
+      }
+    ],
+    "best": {
+      "order": [
+        "Fetch",
+        "Expand",
+        "Publish",
+        "Index",
+        "Tidy"
+      ],
+      "peak": [
+        "11811160064",
+        "7516192768"
+      ],
+      "margin": "1073741824",
+      "firstBreach": null,
+      "trace": [
+        {
+          "step": "Fetch",
+          "beforeRelease": [
+            "4294967296",
+            "0"
+          ],
+          "afterRelease": [
+            "4294967296",
+            "0"
+          ]
+        },
+        {
+          "step": "Expand",
+          "beforeRelease": [
+            "11811160064",
+            "0"
+          ],
+          "afterRelease": [
+            "7516192768",
+            "0"
+          ]
+        },
+        {
+          "step": "Publish",
+          "beforeRelease": [
+            "7516192768",
+            "7516192768"
+          ],
+          "afterRelease": [
+            "0",
+            "7516192768"
+          ]
+        },
+        {
+          "step": "Index",
+          "beforeRelease": [
+            "5368709120",
+            "7516192768"
+          ],
+          "afterRelease": [
+            "5368709120",
+            "7516192768"
+          ]
+        },
+        {
+          "step": "Tidy",
+          "beforeRelease": [
+            "5368709120",
+            "7516192768"
+          ],
+          "afterRelease": [
+            "0",
+            "7516192768"
+          ]
+        }
+      ]
+    },
+    "worst": {
+      "order": [
+        "Fetch",
+        "Index",
+        "Expand",
+        "Publish",
+        "Tidy"
+      ],
+      "peak": [
+        "17179869184",
+        "7516192768"
+      ],
+      "margin": "-4294967296",
+      "firstBreach": {
+        "at": "Expand",
+        "volume": "Stage",
+        "shortBy": "4294967296"
+      },
+      "trace": [
+        {
+          "step": "Fetch",
+          "beforeRelease": [
+            "4294967296",
+            "0"
+          ],
+          "afterRelease": [
+            "4294967296",
+            "0"
+          ]
+        },
+        {
+          "step": "Index",
+          "beforeRelease": [
+            "9663676416",
+            "0"
+          ],
+          "afterRelease": [
+            "9663676416",
+            "0"
+          ]
+        },
+        {
+          "step": "Expand",
+          "beforeRelease": [
+            "17179869184",
+            "0"
+          ],
+          "afterRelease": [
+            "12884901888",
+            "0"
+          ]
+        },
+        {
+          "step": "Publish",
+          "beforeRelease": [
+            "12884901888",
+            "7516192768"
+          ],
+          "afterRelease": [
+            "5368709120",
+            "7516192768"
+          ]
+        },
+        {
+          "step": "Tidy",
+          "beforeRelease": [
+            "5368709120",
+            "7516192768"
+          ],
+          "afterRelease": [
+            "0",
+            "7516192768"
+          ]
+        }
+      ]
+    }
+  },
+  "crossed": {
+    "verdict": "none",
+    "schedules": 2,
+    "fitting": 0,
+    "states": 4,
+    "volumes": [
+      {
+        "id": "Left",
+        "budget": "6442450944",
+        "minPeak": "6442450944",
+        "maxPeak": "12884901888"
+      },
+      {
+        "id": "Right",
+        "budget": "6442450944",
+        "minPeak": "6442450944",
+        "maxPeak": "12884901888"
+      }
+    ],
+    "best": {
+      "order": [
+        "ToRight",
+        "ToLeft"
+      ],
+      "peak": [
+        "6442450944",
+        "12884901888"
+      ],
+      "margin": "-6442450944",
+      "firstBreach": {
+        "at": "ToLeft",
+        "volume": "Right",
+        "shortBy": "6442450944"
+      },
+      "trace": [
+        {
+          "step": "ToRight",
+          "beforeRelease": [
+            "6442450944",
+            "6442450944"
+          ],
+          "afterRelease": [
+            "0",
+            "6442450944"
+          ]
+        },
+        {
+          "step": "ToLeft",
+          "beforeRelease": [
+            "6442450944",
+            "12884901888"
+          ],
+          "afterRelease": [
+            "6442450944",
+            "6442450944"
+          ]
+        }
+      ]
+    },
+    "worst": {
+      "order": [
+        "ToRight",
+        "ToLeft"
+      ],
+      "peak": [
+        "6442450944",
+        "12884901888"
+      ],
+      "margin": "-6442450944",
+      "firstBreach": {
+        "at": "ToLeft",
+        "volume": "Right",
+        "shortBy": "6442450944"
+      },
+      "trace": [
+        {
+          "step": "ToRight",
+          "beforeRelease": [
+            "6442450944",
+            "6442450944"
+          ],
+          "afterRelease": [
+            "0",
+            "6442450944"
+          ]
+        },
+        {
+          "step": "ToLeft",
+          "beforeRelease": [
+            "6442450944",
+            "12884901888"
+          ],
+          "afterRelease": [
+            "6442450944",
+            "6442450944"
+          ]
+        }
+      ]
+    }
+  },
+  "missing": {
+    "verdict": "unknown",
+    "missing": [
+      "Expand.expanded.bytes"
+    ]
+  },
+  "exact": {
+    "verdict": "all",
+    "schedules": 1,
+    "fitting": 1,
+    "states": 3,
+    "volumes": [
+      {
+        "id": "Stage",
+        "budget": "11811160064",
+        "minPeak": "11811160064",
+        "maxPeak": "11811160064"
+      }
+    ],
+    "best": {
+      "order": [
+        "Keep",
+        "Swap"
+      ],
+      "peak": [
+        "11811160064"
+      ],
+      "margin": "0",
+      "firstBreach": null,
+      "trace": [
+        {
+          "step": "Keep",
+          "beforeRelease": [
+            "4294967296"
+          ],
+          "afterRelease": [
+            "4294967296"
+          ]
+        },
+        {
+          "step": "Swap",
+          "beforeRelease": [
+            "11811160064"
+          ],
+          "afterRelease": [
+            "7516192768"
+          ]
+        }
+      ]
+    },
+    "worst": {
+      "order": [
+        "Keep",
+        "Swap"
+      ],
+      "peak": [
+        "11811160064"
+      ],
+      "margin": "0",
+      "firstBreach": null,
+      "trace": [
+        {
+          "step": "Keep",
+          "beforeRelease": [
+            "4294967296"
+          ],
+          "afterRelease": [
+            "4294967296"
+          ]
+        },
+        {
+          "step": "Swap",
+          "beforeRelease": [
+            "11811160064"
+          ],
+          "afterRelease": [
+            "7516192768"
+          ]
+        }
+      ]
+    }
+  }
+}
